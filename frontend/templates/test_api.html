@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}API Test - Dayflow HRMS{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Dayflow HRMS - API Testing</h1>
+    
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Test Authentication</h5>
+                </div>
+                <div class="card-body">
+                    <form id="testAuthForm">
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" class="form-control" id="testUsername" value="admin" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="testPassword" value="admin123" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Test Login</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Test API Endpoints</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary" onclick="testProfile()">Test Profile</button>
+                        <button class="btn btn-outline-success" onclick="testAttendance()">Test Attendance</button>
+                        <button class="btn btn-outline-info" onclick="testLeaves()">Test Leaves</button>
+                        <button class="btn btn-outline-warning" onclick="testPayroll()">Test Payroll</button>
+                        <button class="btn btn-outline-secondary" onclick="testChatbot()">Test Chatbot</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>API Response</h5>
+                </div>
+                <div class="card-body">
+                    <pre id="apiResponse" class="bg-light p-3">API responses will appear here...</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const API_BASE = '/api';
+    let authToken = null;
+    
+    function logResponse(message, data = null) {
+        const timestamp = new Date().toLocaleTimeString();
+        const responseDiv = document.getElementById('apiResponse');
+        responseDiv.innerHTML += `[${timestamp}] ${message}\n`;
+        if (data) {
+            responseDiv.innerHTML += JSON.stringify(data, null, 2) + '\n\n';
+        }
+        responseDiv.scrollTop = responseDiv.scrollHeight;
+    }
+    
+    // Test Authentication
+    document.getElementById('testAuthForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const loginData = {
+            username: document.getElementById('testUsername').value,
+            password: document.getElementById('testPassword').value
+        };
+        
+        try {
+            logResponse('Testing login...');
+            const response = await axios.post(`${API_BASE}/auth/login/`, loginData);
+            
+            if (response.data.success) {
+                authToken = response.data.tokens.access_token;
+                axios.defaults.headers.common['Authorization'] = `Bearer ${authToken}`;
+                logResponse('✅ Login successful!', response.data);
+                logResponse('Token stored for API tests');
+            } else {
+                logResponse('❌ Login failed:', response.data);
+            }
+        } catch (error) {
+            logResponse('❌ Login error:', error.response?.data || error.message);
+        }
+    });
+    
+    // Test Profile API
+    async function testProfile() {
+        try {
+            logResponse('Testing profile API...');
+            const response = await axios.get(`${API_BASE}/auth/profile/`);
+            logResponse('✅ Profile API response:', response.data);
+        } catch (error) {
+            logResponse('❌ Profile API error:', error.response?.data || error.message);
+        }
+    }
+    
+    // Test Attendance API
+    async function testAttendance() {
+        try {
+            logResponse('Testing attendance API...');
+            const response = await axios.get(`${API_BASE}/attendance/today/`);
+            logResponse('✅ Attendance API response:', response.data);
+        } catch (error) {
+            logResponse('❌ Attendance API error:', error.response?.data || error.message);
+        }
+    }
+    
+    // Test Leaves API
+    async function testLeaves() {
+        try {
+            logResponse('Testing leaves API...');
+            const response = await axios.get(`${API_BASE}/leaves/my-leaves/`);
+            logResponse('✅ Leaves API response:', response.data);
+        } catch (error) {
+            logResponse('❌ Leaves API error:', error.response?.data || error.message);
+        }
+    }
+    
+    // Test Payroll API
+    async function testPayroll() {
+        try {
+            logResponse('Testing payroll API...');
+            const response = await axios.get(`${API_BASE}/payroll/current-month/`);
+            logResponse('✅ Payroll API response:', response.data);
+        } catch (error) {
+            logResponse('❌ Payroll API error:', error.response?.data || error.message);
+        }
+    }
+    
+    // Test Chatbot API
+    async function testChatbot() {
+        try {
+            logResponse('Testing chatbot API...');
+            const response = await axios.post(`${API_BASE}/ai/chatbot/`, {
+                query: 'What is my leave balance?'
+            });
+            logResponse('✅ Chatbot API response:', response.data);
+        } catch (error) {
+            logResponse('❌ Chatbot API error:', error.response?.data || error.message);
+        }
+    }
+</script>
+{% endblock %}

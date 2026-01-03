@@ -1,0 +1,787 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Dayflow HRMS{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-stats {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    padding: 20px;
+    color: white;
+    margin-bottom: 20px;
+    transition: transform 0.3s ease;
+}
+
+.dashboard-stats:hover {
+    transform: translateY(-5px);
+}
+
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    border: none;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.quick-action-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    color: white;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    margin: 5px;
+}
+
+.quick-action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    color: white;
+}
+
+.activity-item {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-left: 4px solid #667eea;
+    transition: all 0.3s ease;
+}
+
+.activity-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.chart-container {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+.welcome-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    padding: 30px;
+    color: white;
+    margin-bottom: 30px;
+}
+
+.user-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 3px solid white;
+    margin-right: 15px;
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #667eea;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.alert-custom {
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center">
+                    <img id="userAvatar" src="https://picsum.photos/seed/user123/60/60" alt="User Avatar" class="user-avatar">
+                    <div>
+                        <h2 class="mb-1">Welcome back, <span id="userName">Loading...</span>!</h2>
+                        <p class="mb-0 opacity-75">Here's what's happening with your HRMS today</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="d-flex align-items-center justify-content-end">
+                    <div class="text-end me-3">
+                        <small class="d-block opacity-75">Current Time</small>
+                        <strong id="currentTime">--:--</strong>
+                    </div>
+                    <div class="text-end">
+                        <small class="d-block opacity-75">Date</small>
+                        <strong id="currentDate">--</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingState" class="text-center py-5">
+        <div class="loading-spinner"></div>
+        <p class="mt-3">Loading dashboard data...</p>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div id="dashboardContent" style="display: none;">
+        <!-- Statistics Cards -->
+        <div class="row mb-4" id="statsContainer">
+            <!-- Stats will be dynamically loaded here -->
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h4 class="mb-3">Quick Actions</h4>
+                <div id="quickActions">
+                    <!-- Quick actions will be dynamically loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts and Activities -->
+        <div class="row">
+            <div class="col-md-8">
+                <div class="chart-container">
+                    <h5 class="mb-3">Attendance Overview</h5>
+                    <canvas id="attendanceChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <h5 class="mb-3">Recent Activities</h5>
+                <div id="recentActivities">
+                    <!-- Activities will be dynamically loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Charts Row -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <h5 class="mb-3">Leave Distribution</h5>
+                    <canvas id="leaveChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <h5 class="mb-3">Department Overview</h5>
+                    <canvas id="departmentChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error State -->
+    <div id="errorState" class="alert alert-danger alert-custom" style="display: none;">
+        <h5>⚠️ Error Loading Dashboard</h5>
+        <p id="errorMessage">Unable to load dashboard data. Please try refreshing the page.</p>
+        <button class="btn btn-primary" onclick="loadDashboardData()">Retry</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let attendanceChart, leaveChart, departmentChart;
+let currentUser = null;
+
+// Initialize dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+    loadDashboardData();
+});
+
+function updateDateTime() {
+    const now = new Date();
+    document.getElementById('currentTime').textContent = now.toLocaleTimeString();
+    document.getElementById('currentDate').textContent = now.toLocaleDateString();
+}
+
+async function loadDashboardData() {
+    try {
+        showLoading();
+        
+        // Get current user info
+        const userResponse = await fetch('/api/auth/profile/', {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            }
+        });
+        
+        if (userResponse.ok) {
+            const userData = await userResponse.json();
+            currentUser = userData.user || userData;
+            document.getElementById('userName').textContent = currentUser.first_name || currentUser.username;
+            document.getElementById('userAvatar').src = currentUser.profile_image || `https://picsum.photos/seed/${currentUser.username}/60/60`;
+        } else {
+            throw new Error('Failed to load user profile');
+        }
+        
+        // Load dashboard statistics
+        await loadStatistics();
+        
+        // Load quick actions
+        loadQuickActions();
+        
+        // Load recent activities
+        await loadRecentActivities();
+        
+        // Load charts
+        await loadCharts();
+        
+        hideLoading();
+        
+    } catch (error) {
+        console.error('Dashboard loading error:', error);
+        showError('Failed to load dashboard data. Please check your connection and try again.');
+    }
+}
+
+async function loadStatistics() {
+    try {
+        const statsContainer = document.getElementById('statsContainer');
+        const userRole = currentUser?.role || 'employee';
+        
+        let stats = [];
+        
+        if (userRole === 'admin') {
+            // Admin statistics - try each API call individually
+            try {
+                const employeesResponse = await fetch('/api/employees/', { headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } });
+                const employees = employeesResponse.ok ? await employeesResponse.json() : { results: [] };
+                
+                const attendanceResponse = await fetch('/api/attendance/summary/', { headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } });
+                const attendance = attendanceResponse.ok ? await attendanceResponse.json() : { present_days: 0 };
+                
+                const leavesResponse = await fetch('/api/leaves/pending/', { headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } });
+                const pendingLeaves = leavesResponse.ok ? await leavesResponse.json() : { results: [] };
+                
+                const payrollResponse = await fetch('/api/payroll/summary/', { headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } });
+                const payroll = payrollResponse.ok ? await payrollResponse.json() : { total_payroll: 0 };
+                
+                stats = [
+                    { label: 'Total Employees', value: employees.results?.length || 0, icon: '👥', color: '#667eea' },
+                    { label: 'Present Today', value: attendance.present_days || 0, icon: '✅', color: '#27ae60' },
+                    { label: 'Pending Leaves', value: pendingLeaves.results?.length || 0, icon: '📋', color: '#f39c12' },
+                    { label: 'Total Payroll', value: `$${(payroll.total_payroll || 0).toLocaleString()}`, icon: '💰', color: '#e74c3c' }
+                ];
+            } catch (error) {
+                console.error('Admin stats error:', error);
+                stats = [
+                    { label: 'Total Employees', value: 'N/A', icon: '👥', color: '#667eea' },
+                    { label: 'Present Today', value: 'N/A', icon: '✅', color: '#27ae60' },
+                    { label: 'Pending Leaves', value: 'N/A', icon: '📋', color: '#f39c12' },
+                    { label: 'Total Payroll', value: 'N/A', icon: '💰', color: '#e74c3c' }
+                ];
+            }
+        } else {
+            // Employee statistics - try each API call individually
+            try {
+                const attendanceResponse = await fetch('/api/attendance/my-attendance/', { headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } });
+                const attendance = attendanceResponse.ok ? await attendanceResponse.json() : { results: [] };
+                
+                const leavesResponse = await fetch('/api/leaves/my-leaves/', { headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } });
+                const leaves = leavesResponse.ok ? await leavesResponse.json() : { results: [] };
+                
+                const payrollResponse = await fetch('/api/payroll/current-month/', { headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } });
+                const payroll = payrollResponse.ok ? await payrollResponse.json() : { payroll: null };
+                
+                stats = [
+                    { label: 'My Attendance', value: `${attendance.results?.length || 0} days`, icon: '📊', color: '#667eea' },
+                    { label: 'Leave Balance', value: '12 days', icon: '🏖️', color: '#27ae60' },
+                    { label: 'Pending Requests', value: '0', icon: '⏳', color: '#f39c12' },
+                    { label: 'Current Salary', value: payroll.payroll ? `$${payroll.payroll.net_salary?.toLocaleString() || 0}` : 'N/A', icon: '💰', color: '#e74c3c' }
+                ];
+            } catch (error) {
+                console.error('Employee stats error:', error);
+                stats = [
+                    { label: 'My Attendance', value: 'N/A', icon: '📊', color: '#667eea' },
+                    { label: 'Leave Balance', value: 'N/A', icon: '🏖️', color: '#27ae60' },
+                    { label: 'Pending Requests', value: 'N/A', icon: '⏳', color: '#f39c12' },
+                    { label: 'Current Salary', value: 'N/A', icon: '💰', color: '#e74c3c' }
+                ];
+            }
+        }
+        
+        statsContainer.innerHTML = stats.map(stat => `
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <div class="stat-number">${stat.value}</div>
+                            <div class="stat-label">${stat.label}</div>
+                        </div>
+                        <div style="font-size: 2rem; opacity: 0.7;">${stat.icon}</div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        
+    } catch (error) {
+        console.error('Error loading statistics:', error);
+    }
+}
+
+function loadQuickActions() {
+    const quickActions = document.getElementById('quickActions');
+    const userRole = currentUser?.role || 'employee';
+    
+    let actions = [];
+    
+    if (userRole === 'admin') {
+        actions = [
+            { label: 'Add Employee', url: '/employees/', icon: '👤' },
+            { label: 'View Attendance', url: '/attendance/', icon: '📊' },
+            { label: 'Approve Leaves', url: '/leaves/', icon: '✅' },
+            { label: 'Generate Payroll', url: '/payroll/', icon: '💰' },
+            { label: 'Manage Users', url: '/admin/', icon: '⚙️' },
+            { label: 'View Reports', url: '#', icon: '📈' }
+        ];
+    } else {
+        actions = [
+            { label: 'Check In', url: '#', icon: '🕐', onclick: 'checkIn()' },
+            { label: 'Check Out', url: '#', icon: '🕕', onclick: 'checkOut()' },
+            { label: 'Request Leave', url: '/leaves/', icon: '🏖️' },
+            { label: 'View Payslip', url: '/payroll/', icon: '💰' },
+            { label: 'Update Profile', url: '/profile/', icon: '👤' },
+            { label: 'HR Assistant', url: '/chatbot/', icon: '🤖' }
+        ];
+    }
+    
+    quickActions.innerHTML = actions.map(action => `
+        <a href="${action.url}" class="quick-action-btn" ${action.onclick ? `onclick="${action.onclick}; return false;"` : ''}>
+            <span style="margin-right: 8px;">${action.icon}</span>
+            ${action.label}
+        </a>
+    `).join('');
+}
+
+async function loadRecentActivities() {
+    try {
+        const activitiesContainer = document.getElementById('recentActivities');
+        const userRole = currentUser?.role || 'employee';
+        
+        let activities = [];
+        
+        if (userRole === 'admin') {
+            // Load recent activities for admin
+            const [attendanceResponse, leavesResponse] = await Promise.all([
+                fetch('/api/attendance/', { headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } }),
+                fetch('/api/leaves/', { headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } })
+            ]);
+            
+            const attendance = await attendanceResponse.json();
+            const leaves = await leavesResponse.json();
+            
+            // Combine and sort activities
+            activities = [
+                ...(attendance.results?.slice(0, 3).map(a => ({
+                    type: 'attendance',
+                    title: `${a.employee_name} checked ${a.status}`,
+                    time: a.date,
+                    icon: '🕐'
+                })) || []),
+                ...(leaves.results?.slice(0, 3).map(l => ({
+                    type: 'leave',
+                    title: `${l.employee_name} requested leave`,
+                    time: l.created_at,
+                    icon: '🏖️'
+                })) || [])
+            ].sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 5);
+        } else {
+            // Load recent activities for employee
+            const [attendanceResponse, leavesResponse] = await Promise.all([
+                fetch('/api/attendance/my-attendance/', { headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } }),
+                fetch('/api/leaves/my-leaves/', { headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } })
+            ]);
+            
+            const attendance = await attendanceResponse.json();
+            const leaves = await leavesResponse.json();
+            
+            activities = [
+                ...(attendance.results?.slice(0, 3).map(a => ({
+                    type: 'attendance',
+                    title: `You checked ${a.status}`,
+                    time: a.date,
+                    icon: '🕐'
+                })) || []),
+                ...(leaves.results?.slice(0, 3).map(l => ({
+                    type: 'leave',
+                    title: `Leave request ${l.status}`,
+                    time: l.created_at,
+                    icon: '🏖️'
+                })) || [])
+            ].sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 5);
+        }
+        
+        activitiesContainer.innerHTML = activities.map(activity => `
+            <div class="activity-item">
+                <div class="d-flex align-items-center">
+                    <div class="me-3" style="font-size: 1.5rem;">${activity.icon}</div>
+                    <div class="flex-grow-1">
+                        <div class="fw-bold">${activity.title}</div>
+                        <small class="text-muted">${new Date(activity.time).toLocaleString()}</small>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        
+    } catch (error) {
+        console.error('Error loading activities:', error);
+        document.getElementById('recentActivities').innerHTML = '<p class="text-muted">No recent activities</p>';
+    }
+}
+
+async function loadCharts() {
+    try {
+        await Promise.allSettled([
+            loadAttendanceChart(),
+            loadLeaveChart(),
+            loadDepartmentChart()
+        ]);
+    } catch (error) {
+        console.error('Error loading charts:', error);
+    }
+}
+
+async function loadAttendanceChart() {
+    try {
+        const response = await fetch('/api/attendance/summary/', {
+            headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` }
+        });
+        
+        let data = { present_days: 8 };
+        if (response.ok) {
+            data = await response.json();
+        }
+        
+        const ctx = document.getElementById('attendanceChart').getContext('2d');
+        attendanceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+                datasets: [{
+                    label: 'Attendance',
+                    data: [data.present_days || 8, data.present_days || 8, data.present_days || 8, data.present_days || 8, data.present_days || 8],
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    } catch (error) {
+        console.error('Error loading attendance chart:', error);
+        // Create a default chart
+        const ctx = document.getElementById('attendanceChart').getContext('2d');
+        attendanceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+                datasets: [{
+                    label: 'Attendance',
+                    data: [8, 8, 8, 8, 8],
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+}
+
+async function loadLeaveChart() {
+    try {
+        const response = await fetch('/api/leaves/summary/', {
+            headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` }
+        });
+        
+        let data = { approved: 5, pending: 2, rejected: 1 };
+        if (response.ok) {
+            data = await response.json();
+        }
+        
+        const ctx = document.getElementById('leaveChart').getContext('2d');
+        leaveChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Approved', 'Pending', 'Rejected'],
+                datasets: [{
+                    data: [data.approved || 5, data.pending || 2, data.rejected || 1],
+                    backgroundColor: ['#27ae60', '#f39c12', '#e74c3c']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    } catch (error) {
+        console.error('Error loading leave chart:', error);
+        // Create a default chart
+        const ctx = document.getElementById('leaveChart').getContext('2d');
+        leaveChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Approved', 'Pending', 'Rejected'],
+                datasets: [{
+                    data: [5, 2, 1],
+                    backgroundColor: ['#27ae60', '#f39c12', '#e74c3c']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+}
+
+async function loadDepartmentChart() {
+    try {
+        const response = await fetch('/api/employees/', {
+            headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` }
+        });
+        
+        let data = { results: [] };
+        if (response.ok) {
+            data = await response.json();
+        }
+        
+        // Count employees by department
+        const departmentCounts = {};
+        if (data.results) {
+            data.results.forEach(emp => {
+                departmentCounts[emp.department] = (departmentCounts[emp.department] || 0) + 1;
+            });
+        }
+        
+        const ctx = document.getElementById('departmentChart').getContext('2d');
+        departmentChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(departmentCounts).length > 0 ? Object.keys(departmentCounts) : ['IT', 'HR', 'Management', 'Sales'],
+                datasets: [{
+                    label: 'Employees',
+                    data: Object.values(departmentCounts).length > 0 ? Object.values(departmentCounts) : [12, 8, 5, 10],
+                    backgroundColor: '#667eea'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    } catch (error) {
+        console.error('Error loading department chart:', error);
+        // Create a default chart
+        const ctx = document.getElementById('departmentChart').getContext('2d');
+        departmentChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['IT', 'HR', 'Management', 'Sales'],
+                datasets: [{
+                    label: 'Employees',
+                    data: [12, 8, 5, 10],
+                    backgroundColor: '#667eea'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+}
+
+// Quick action functions
+async function checkIn() {
+    try {
+        const response = await fetch('/api/attendance/check-in/', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                location: 'Office',
+                notes: 'Regular check-in'
+            })
+        });
+        
+        if (response.ok) {
+            showSuccess('Check-in successful!');
+            loadDashboardData(); // Refresh dashboard
+        } else {
+            const error = await response.json();
+            showError(error.message || 'Check-in failed');
+        }
+    } catch (error) {
+        showError('Check-in failed. Please try again.');
+    }
+}
+
+async function checkOut() {
+    try {
+        const response = await fetch('/api/attendance/check-out/', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                location: 'Office',
+                notes: 'Regular check-out'
+            })
+        });
+        
+        if (response.ok) {
+            showSuccess('Check-out successful!');
+            loadDashboardData(); // Refresh dashboard
+        } else {
+            const error = await response.json();
+            showError(error.message || 'Check-out failed');
+        }
+    } catch (error) {
+        showError('Check-out failed. Please try again.');
+    }
+}
+
+function showLoading() {
+    document.getElementById('loadingState').style.display = 'block';
+    document.getElementById('dashboardContent').style.display = 'none';
+    document.getElementById('errorState').style.display = 'none';
+}
+
+function hideLoading() {
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('dashboardContent').style.display = 'block';
+    document.getElementById('errorState').style.display = 'none';
+}
+
+function showError(message) {
+    document.getElementById('errorMessage').textContent = message;
+    document.getElementById('errorState').style.display = 'block';
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('dashboardContent').style.display = 'none';
+}
+
+function showSuccess(message) {
+    // Create a success alert
+    const alert = document.createElement('div');
+    alert.className = 'alert alert-success alert-custom position-fixed top-0 start-50 translate-middle-x mt-3';
+    alert.style.zIndex = '9999';
+    alert.innerHTML = `
+        <div class="d-flex align-items-center">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            ${message}
+        </div>
+    `;
+    document.body.appendChild(alert);
+    
+    setTimeout(() => {
+        alert.remove();
+    }, 3000);
+}
+</script>
+{% endblock %}

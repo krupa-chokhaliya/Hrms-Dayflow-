@@ -1,0 +1,322 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign Up - Dayflow HRMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid vh-100 d-flex align-items-center justify-content-center">
+    <div class="row w-100">
+        <div class="col-md-6 col-lg-4 mx-auto">
+            <div class="card shadow-lg">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold">Create Account</h2>
+                        <p class="text-muted">Join Dayflow HRMS</p>
+                    </div>
+                    
+                    <form id="signupForm">
+                        <div class="mb-3">
+                            <label for="firstName" class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="firstName" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="lastName" class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="lastName" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone</label>
+                            <input type="tel" class="form-control" id="phone" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="department" class="form-label">Department</label>
+                            <select class="form-select" id="department" required>
+                                <option value="">Select Department</option>
+                                <option value="IT">IT</option>
+                                <option value="HR">Human Resources</option>
+                                <option value="Finance">Finance</option>
+                                <option value="Sales">Sales</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Operations">Operations</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="position" class="form-label">Position</label>
+                            <input type="text" class="form-control" id="position" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" id="confirmPassword" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="employeeId" class="form-label">Employee ID (Optional)</label>
+                            <input type="text" class="form-control" id="employeeId" placeholder="If you're an employee">
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="agreeTerms" required>
+                            <label class="form-check-label" for="agreeTerms">
+                                I agree to the Terms and Conditions
+                            </label>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary" id="signupBtn">
+                                <span id="signupBtnText">Sign Up</span>
+                                <span id="signupSpinner" class="spinner-border spinner-border-sm d-none"></span>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="window.location.href='/login/'">
+                                Already have an account? Login
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.vh-100 {
+    min-height: 100vh;
+}
+
+.card {
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.form-control {
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+}
+
+.form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #5a67d8 0%, #6b4199 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 0.25rem 0.5rem rgba(102, 126, 234, 0.3);
+}
+
+.btn-outline-secondary {
+    border-radius: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+}
+
+.alert {
+    border-radius: 0.5rem;
+    border: none;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+</style>
+
+<script>
+// Handle signup form submission
+document.getElementById('signupForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const firstName = document.getElementById('firstName').value;
+    const lastName = document.getElementById('lastName').value;
+    const username = document.getElementById('username').value;
+    const email = document.getElementById('email').value;
+    const phone = document.getElementById('phone').value;
+    const department = document.getElementById('department').value;
+    const position = document.getElementById('position').value;
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const employeeId = document.getElementById('employeeId').value;
+    const agreeTerms = document.getElementById('agreeTerms').checked;
+    
+    // Validation
+    if (!firstName || !lastName || !username || !email || !phone || !department || !position || !password || !confirmPassword) {
+        showError('Please fill in all required fields');
+        return;
+    }
+    
+    if (password !== confirmPassword) {
+        showError('Passwords do not match');
+        return;
+    }
+    
+    if (password.length < 6) {
+        showError('Password must be at least 6 characters long');
+        return;
+    }
+    
+    if (!agreeTerms) {
+        showError('You must agree to the Terms and Conditions');
+        return;
+    }
+    
+    // Show loading state
+    const signupBtn = document.getElementById('signupBtn');
+    const signupBtnText = document.getElementById('signupBtnText');
+    const signupSpinner = document.getElementById('signupSpinner');
+    
+    signupBtn.disabled = true;
+    signupBtnText.textContent = 'Creating Account...';
+    signupSpinner.classList.remove('d-none');
+    
+    try {
+        const response = await axios.post('/api/auth/register/', {
+            first_name: firstName,
+            last_name: lastName,
+            username: username,
+            email: email,
+            phone: phone,
+            department: department,
+            position: position,
+            password: password,
+            employee_id: employeeId
+        });
+        
+        if (response.data.success) {
+            showSuccess('Account created successfully! Redirecting to login...');
+            
+            setTimeout(() => {
+                window.location.href = '/login/';
+            }, 2000);
+        } else {
+            showError(response.data.message || 'Registration failed');
+        }
+    } catch (error) {
+        console.error('Signup error:', error);
+        let errorMessage = 'Registration failed. Please try again.';
+        
+        if (error.response && error.response.data) {
+            if (error.response.data.errors) {
+                errorMessage = Object.values(error.response.data.errors).flat().join(', ');
+            } else if (error.response.data.message) {
+                errorMessage = error.response.data.message;
+            }
+        }
+        
+        showError(errorMessage);
+    } finally {
+        // Hide loading state
+        signupBtn.disabled = false;
+        signupBtnText.textContent = 'Sign Up';
+        signupSpinner.classList.add('d-none');
+    }
+});
+
+// Show success message
+function showSuccess(message) {
+    const alert = document.createElement('div');
+    alert.className = 'alert alert-success alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3';
+    alert.style.zIndex = '9999';
+    alert.style.minWidth = '300px';
+    alert.innerHTML = `
+        <i class="bi bi-check-circle-fill me-2"></i>${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(alert);
+    
+    setTimeout(() => {
+        if (alert.parentNode) {
+            alert.parentNode.removeChild(alert);
+        }
+    }, 5000);
+}
+
+// Show error message
+function showError(message) {
+    const alert = document.createElement('div');
+    alert.className = 'alert alert-danger alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3';
+    alert.style.zIndex = '9999';
+    alert.style.minWidth = '300px';
+    alert.innerHTML = `
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(alert);
+    
+    setTimeout(() => {
+        if (alert.parentNode) {
+            alert.parentNode.removeChild(alert);
+        }
+    }, 5000);
+}
+
+// Check username availability
+document.getElementById('username').addEventListener('blur', async function() {
+    const username = this.value;
+    if (username.length < 3) return;
+    
+    try {
+        const response = await axios.post('/api/auth/check-username/', { username });
+        
+        if (response.data.exists) {
+            this.setCustomValidity('Username already taken');
+            showError('Username is already taken');
+        } else {
+            this.setCustomValidity('');
+        }
+    } catch (error) {
+        console.error('Username check error:', error);
+    }
+});
+
+// Check email availability
+document.getElementById('email').addEventListener('blur', async function() {
+    const email = this.value;
+    if (!email.includes('@')) return;
+    
+    try {
+        const response = await axios.post('/api/auth/check-email/', { email });
+        
+        if (response.data.exists) {
+            this.setCustomValidity('Email already registered');
+            showError('Email is already registered');
+        } else {
+            this.setCustomValidity('');
+        }
+    } catch (error) {
+        console.error('Email check error:', error);
+    }
+});
+</script>
+{% endblock %}

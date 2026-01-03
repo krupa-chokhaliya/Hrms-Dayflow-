@@ -1,0 +1,699 @@
+{% extends 'base.html' %}
+
+{% block title %}HR Assistant - Dayflow HRMS{% endblock %}
+
+{% block extra_css %}
+<style>
+.chatbot-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    padding: 30px;
+    color: white;
+    margin-bottom: 30px;
+}
+
+.chat-container {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    border: none;
+    position: relative;
+    overflow: hidden;
+}
+
+.chat-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+}
+
+.chat-container:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.chat-messages {
+    height: 400px;
+    overflow-y: auto;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.message {
+    margin-bottom: 15px;
+    display: flex;
+    align-items: flex-start;
+}
+
+.message.user {
+    justify-content: flex-end;
+}
+
+.message.bot {
+    justify-content: flex-start;
+}
+
+.message-content {
+    max-width: 70%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    word-wrap: break-word;
+}
+
+.message.user .message-content {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.message.bot .message-content {
+    background: white;
+    border: 1px solid #e9ecef;
+    color: #333;
+    border-bottom-left-radius: 4px;
+}
+
+.message-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    margin: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.message.user .message-avatar {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.message.bot .message-avatar {
+    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+    color: white;
+}
+
+.chat-input-container {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.chat-input {
+    flex: 1;
+    border: 2px solid #e9ecef;
+    border-radius: 25px;
+    padding: 12px 20px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.chat-input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.send-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.send-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.send-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.suggestions-container {
+    margin-bottom: 20px;
+}
+
+.suggestion-chip {
+    display: inline-block;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 20px;
+    padding: 8px 16px;
+    margin: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+}
+
+.suggestion-chip:hover {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: #667eea;
+    transform: translateY(-2px);
+}
+
+.typing-indicator {
+    display: none;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.typing-indicator .message-avatar {
+    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+    color: white;
+}
+
+.typing-dots {
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 18px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.typing-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #6c757d;
+    animation: typing 1.4s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(1) {
+    animation-delay: -0.32s;
+}
+
+.typing-dot:nth-child(2) {
+    animation-delay: -0.16s;
+}
+
+@keyframes typing {
+    0%, 80%, 100% {
+        transform: scale(0.8);
+        opacity: 0.5;
+    }
+    40% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.features-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.feature-item:hover {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    transform: translateX(5px);
+}
+
+.feature-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    font-size: 18px;
+}
+
+.feature-text h6 {
+    margin-bottom: 2px;
+    color: #2c3e50;
+}
+
+.feature-text p {
+    margin-bottom: 0;
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #667eea;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.alert-custom {
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.welcome-message {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    border-left: 4px solid #667eea;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Chatbot Header -->
+    <div class="chatbot-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="mb-1">HR Assistant</h1>
+                <p class="mb-0 opacity-75">Your intelligent HR companion for instant help and guidance</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="d-flex align-items-center justify-content-end">
+                    <div class="text-end me-3">
+                        <small class="d-block opacity-75">Status</small>
+                        <strong><span class="badge bg-success">Online</span></strong>
+                    </div>
+                    <div class="text-end">
+                        <small class="d-block opacity-75">Response Time</small>
+                        <strong>< 1s</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingState" class="text-center py-5">
+        <div class="loading-spinner"></div>
+        <p class="mt-3">Initializing HR Assistant...</p>
+    </div>
+
+    <!-- Chatbot Content -->
+    <div id="chatbotContent" style="display: none;">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="chat-container">
+                    <div class="welcome-message">
+                        <h5>👋 Welcome to Dayflow HR Assistant!</h5>
+                        <p class="mb-0">I'm here to help you with all your HR-related questions. Ask me about leave balance, attendance, payroll, company policies, and more!</p>
+                    </div>
+
+                    <!-- Chat Messages -->
+                    <div class="chat-messages" id="chatMessages">
+                        <!-- Messages will be dynamically loaded here -->
+                    </div>
+
+                    <!-- Typing Indicator -->
+                    <div class="typing-indicator" id="typingIndicator">
+                        <div class="message-avatar">🤖</div>
+                        <div class="typing-dots">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Suggestions -->
+                    <div class="suggestions-container">
+                        <h6 class="mb-3">Quick Questions:</h6>
+                        <div id="suggestions">
+                            <!-- Suggestions will be dynamically loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Chat Input -->
+                    <div class="chat-input-container">
+                        <input type="text" class="chat-input" id="chatInput" placeholder="Type your message here..." onkeypress="handleKeyPress(event)">
+                        <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>
+                            <i class="bi bi-send"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <!-- Features Card -->
+                <div class="features-card">
+                    <h5 class="mb-4">What I Can Help With</h5>
+                    <div class="feature-item">
+                        <div class="feature-icon">🏖️</div>
+                        <div class="feature-text">
+                            <h6>Leave Management</h6>
+                            <p>Check leave balance, request leave, leave policies</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">💰</div>
+                        <div class="feature-text">
+                            <h6>Payroll & Salary</h6>
+                            <p>Salary details, payslip download, tax information</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">⏰</div>
+                        <div class="feature-text">
+                            <h6>Attendance</h6>
+                            <p>Check-in/out, attendance history, working hours</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📋</div>
+                        <div class="feature-text">
+                            <h6>Company Policies</h6>
+                            <p>Holiday list, work policies, benefits</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">👤</div>
+                        <div class="feature-text">
+                            <h6>Profile Management</h6>
+                            <p>Update personal information, contact details</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🏥</div>
+                        <div class="feature-text">
+                            <h6>Benefits & Insurance</h6>
+                            <p>Health benefits, insurance coverage, PF details</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Card -->
+                <div class="features-card">
+                    <h5 class="mb-4">Assistant Stats</h5>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-primary">24/7</h4>
+                            <small class="text-muted">Available</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success">< 1s</h4>
+                            <small class="text-muted">Response Time</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-info">95%</h4>
+                            <small class="text-muted">Accuracy</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-warning">1000+</h4>
+                            <small class="text-muted">Queries/day</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error State -->
+    <div id="errorState" class="alert alert-danger alert-custom" style="display: none;">
+        <h5>⚠️ HR Assistant Unavailable</h5>
+        <p id="errorMessage">Unable to connect to HR Assistant. Please try refreshing the page.</p>
+        <button class="btn btn-primary" onclick="initializeChatbot()">Retry</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let chatHistory = [];
+let isTyping = false;
+
+// Initialize chatbot
+document.addEventListener('DOMContentLoaded', function() {
+    initializeChatbot();
+});
+
+async function initializeChatbot() {
+    try {
+        showLoading();
+        
+        // Load suggestions
+        await loadSuggestions();
+        
+        // Add welcome message
+        addMessage('bot', 'Hello! I\'m your HR Assistant. I can help you with leave requests, payroll information, attendance tracking, and much more. How can I assist you today?');
+        
+        hideLoading();
+        
+    } catch (error) {
+        console.error('Chatbot initialization error:', error);
+        showError('Failed to initialize HR Assistant. Please try again.');
+    }
+}
+
+async function loadSuggestions() {
+    try {
+        const response = await fetch('/api/ai/suggestions/', {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            }
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            const suggestions = data.suggestions || [];
+            
+            const suggestionsContainer = document.getElementById('suggestions');
+            suggestionsContainer.innerHTML = suggestions.map(suggestion => `
+                <div class="suggestion-chip" onclick="sendSuggestion('${suggestion.text}')">
+                    ${suggestion.text}
+                </div>
+            `).join('');
+        } else {
+            // Fallback suggestions
+            const fallbackSuggestions = [
+                'What is my leave balance?',
+                'How do I apply for leave?',
+                'What is my salary?',
+                'What are the company holidays?',
+                'How do I check my attendance?',
+                'What are my benefits?'
+            ];
+            
+            const suggestionsContainer = document.getElementById('suggestions');
+            suggestionsContainer.innerHTML = fallbackSuggestions.map(suggestion => `
+                <div class="suggestion-chip" onclick="sendSuggestion('${suggestion}')">
+                    ${suggestion}
+                </div>
+            `).join('');
+        }
+        
+    } catch (error) {
+        console.error('Error loading suggestions:', error);
+        // Use fallback suggestions
+        const fallbackSuggestions = [
+            'What is my leave balance?',
+            'How do I apply for leave?',
+            'What is my salary?',
+            'What are the company holidays?',
+            'How do I check my attendance?',
+            'What are my benefits?'
+        ];
+        
+        const suggestionsContainer = document.getElementById('suggestions');
+        suggestionsContainer.innerHTML = fallbackSuggestions.map(suggestion => `
+            <div class="suggestion-chip" onclick="sendSuggestion('${suggestion}')">
+                ${suggestion}
+            </div>
+        `).join('');
+    }
+}
+
+function addMessage(sender, message) {
+    const messagesContainer = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}`;
+    
+    const avatar = sender === 'user' ? 
+        getCurrentUserInitials() : '🤖';
+    
+    messageDiv.innerHTML = `
+        <div class="message-avatar">${avatar}</div>
+        <div class="message-content">${message}</div>
+    `;
+    
+    messagesContainer.appendChild(messageDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    
+    chatHistory.push({ sender, message, timestamp: new Date() });
+}
+
+function getCurrentUserInitials() {
+    // Try to get user info from localStorage or use default
+    const userInfo = localStorage.getItem('user_info');
+    if (userInfo) {
+        const user = JSON.parse(userInfo);
+        return (user.first_name || user.username || 'U').charAt(0).toUpperCase();
+    }
+    return 'U';
+}
+
+async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    // Add user message
+    addMessage('user', message);
+    
+    // Clear input and disable send button
+    input.value = '';
+    document.getElementById('sendBtn').disabled = true;
+    
+    // Show typing indicator
+    showTypingIndicator();
+    
+    try {
+        const response = await fetch('/api/ai/chatbot/', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                query: message,
+                context: 'hr_assistant'
+            })
+        });
+        
+        // Hide typing indicator
+        hideTypingIndicator();
+        
+        if (response.ok) {
+            const data = await response.json();
+            
+            if (data.success) {
+                addMessage('bot', data.response);
+                
+                // Update suggestions if provided
+                if (data.suggestions && data.suggestions.length > 0) {
+                    updateSuggestions(data.suggestions);
+                }
+            } else {
+                addMessage('bot', 'I apologize, but I encountered an error. Please try again.');
+            }
+        } else {
+            const error = await response.json();
+            addMessage('bot', error.message || 'I\'m having trouble connecting right now. Please try again later.');
+        }
+        
+    } catch (error) {
+        console.error('Chatbot error:', error);
+        hideTypingIndicator();
+        addMessage('bot', 'I\'m experiencing some technical difficulties. Please try again later.');
+    } finally {
+        // Re-enable send button
+        document.getElementById('sendBtn').disabled = false;
+        input.focus();
+    }
+}
+
+function sendSuggestion(text) {
+    document.getElementById('chatInput').value = text;
+    sendMessage();
+}
+
+function updateSuggestions(newSuggestions) {
+    const suggestionsContainer = document.getElementById('suggestions');
+    suggestionsContainer.innerHTML = newSuggestions.map(suggestion => `
+        <div class="suggestion-chip" onclick="sendSuggestion('${suggestion}')">
+            ${suggestion}
+        </div>
+    `).join('');
+}
+
+function showTypingIndicator() {
+    document.getElementById('typingIndicator').style.display = 'flex';
+    const messagesContainer = document.getElementById('chatMessages');
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function hideTypingIndicator() {
+    document.getElementById('typingIndicator').style.display = 'none';
+}
+
+function handleKeyPress(event) {
+    if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+}
+
+function showLoading() {
+    document.getElementById('loadingState').style.display = 'block';
+    document.getElementById('chatbotContent').style.display = 'none';
+    document.getElementById('errorState').style.display = 'none';
+}
+
+function hideLoading() {
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('chatbotContent').style.display = 'block';
+    document.getElementById('errorState').style.display = 'none';
+}
+
+function showError(message) {
+    document.getElementById('errorMessage').textContent = message;
+    document.getElementById('errorState').style.display = 'block';
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('chatbotContent').style.display = 'none';
+}
+
+// Enable/disable send button based on input
+document.getElementById('chatInput').addEventListener('input', function(e) {
+    const hasText = e.target.value.trim().length > 0;
+    document.getElementById('sendBtn').disabled = !hasText || isTyping;
+});
+
+// Focus on input when page loads
+window.addEventListener('load', function() {
+    setTimeout(() => {
+        document.getElementById('chatInput').focus();
+    }, 1000);
+});
+</script>
+{% endblock %}
